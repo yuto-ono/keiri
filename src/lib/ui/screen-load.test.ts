@@ -56,10 +56,11 @@ describe("画面読み込みのデータ検証", () => {
           kind: "missing",
         },
       ],
-      overdueInvoices: [
+      pendingPaymentInvoices: [
         {
           invoiceNumber: "ACME-202610-01",
           paymentDueDate: "2026-10-25",
+          isOverdue: true,
           addresseeWithHonorific: "株式会社サンプル御中",
           totalAmount: "9007199254740993",
         },
@@ -113,7 +114,7 @@ describe("画面読み込みのデータ検証", () => {
         Response.json({
           today: "2026-10-26",
           monthlyBilling: [],
-          overdueInvoices: [],
+          pendingPaymentInvoices: [],
         }),
       );
     expect(

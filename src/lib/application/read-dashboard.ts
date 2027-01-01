@@ -35,12 +35,10 @@ export async function getDashboard(
       ...(await gateway.readMonthlyBilling(month)),
     })),
   );
-  const overdueInvoices = data.invoices
+  const pendingPaymentInvoices = data.invoices
     .filter(
       (invoice) =>
-        invoice.status === "issued" &&
-        invoice.paymentCompletedDate === null &&
-        isBusinessDateAfter(today, invoice.paymentDueDate),
+        invoice.status === "issued" && invoice.paymentCompletedDate === null,
     )
     .toSorted((left, right) =>
       left.paymentDueDate === right.paymentDueDate
@@ -51,10 +49,11 @@ export async function getDashboard(
     )
     .map((invoice) => ({
       paymentDueDate: invoice.paymentDueDate,
+      isOverdue: isBusinessDateAfter(today, invoice.paymentDueDate),
       invoiceNumber: invoice.invoiceNumber,
       addresseeWithHonorific: `${invoice.businessPartner.snapshot.addressee}${invoice.businessPartner.snapshot.honorific}`,
       totalAmount: resolveInvoiceAmounts(invoice, data.taxCategories)
         .calculation.totalAmount,
     }));
-  return { today, monthlyBilling, overdueInvoices };
+  return { today, monthlyBilling, pendingPaymentInvoices };
 }

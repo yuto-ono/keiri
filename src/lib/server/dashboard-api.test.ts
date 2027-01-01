@@ -32,12 +32,12 @@ afterEach(() => {
 });
 
 describe("ダッシュボード読み取りAPI", () => {
-  it("個別の判定エラーも通常の応答に含め、要対応の請求書をJSONで返す", async () => {
+  it("個別の判定エラーも通常の応答に含め、期限前の入金未確認の請求書をJSONで返す", async () => {
     const harness = createHarness();
     harness.data.invoices = [
       {
         ...createInvoiceForPartner(createPartner(), "issued"),
-        paymentDueDate: "2026-10-24",
+        paymentDueDate: "2026-10-26",
       },
     ];
     harness.readMonthlyBilling.mockResolvedValueOnce({
@@ -75,22 +75,37 @@ describe("ダッシュボード読み取りAPI", () => {
         },
         { month: "2026-09", kind: "missing" },
       ],
-      overdueInvoices: [
-        { invoiceNumber: "ACME-202610-01", totalAmount: "11000" },
+      pendingPaymentInvoices: [
+        {
+          invoiceNumber: "ACME-202610-01",
+          paymentDueDate: "2026-10-26",
+          isOverdue: false,
+          totalAmount: "11000",
+        },
       ],
     });
   });
 
-  it("東京の年明けに今月と先月を切り替える", async () => {
+  it("東京の年明けに今月と先月を切り替え、前年の支払期限を超過と判定する", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2025-12-31T15:00:00.000Z"));
     const harness = createHarness();
+    harness.data.invoices = [
+      {
+        ...createInvoiceForPartner(createPartner(), "issued"),
+        invoiceDate: "2025-12-01",
+        paymentDueDate: "2025-12-31",
+      },
+    ];
     const response = await handleGetDashboardRequest({
       gateway: harness.gateway,
     });
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       today: "2026-01-01",
+      pendingPaymentInvoices: [
+        { paymentDueDate: "2025-12-31", isOverdue: true },
+      ],
     });
     expect(harness.readMonthlyBilling.mock.calls).toEqual([
       ["2026-01"],

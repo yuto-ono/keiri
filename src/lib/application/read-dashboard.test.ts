@@ -70,15 +70,22 @@ describe("ダッシュボードのデータ取得", () => {
     expect(result.today).toBe("2026-01-01");
   });
 
-  it("全年度の期限超過・未入金の発行済み請求書を期限の古い順に返す", async () => {
+  it("全年度の入金未確認の発行済み請求書を期限順に返し、期限超過を区別する", async () => {
     const harness = createHarness();
     harness.data.invoices = [
       issued("2026-10-24", { invoiceNumber: "NEW" }),
       issued("2026-10-25", { invoiceNumber: "TODAY" }),
-      issued("2026-10-26", { invoiceNumber: "FUTURE" }),
+      issued("2027-01-31", {
+        invoiceNumber: "FUTURE",
+        invoiceDate: "2027-01-01",
+      }),
       issued("2025-12-31", {
         invoiceNumber: "PAID",
         paymentCompletedDate: "2026-01-01",
+      }),
+      issued("2026-10-26", {
+        invoiceNumber: "PAID-EARLY",
+        paymentCompletedDate: "2026-10-25",
       }),
       issued("2025-12-31", {
         invoiceNumber: "DRAFT",
@@ -92,16 +99,32 @@ describe("ダッシュボードのデータ取得", () => {
     ];
     const before = structuredClone(harness.data);
     const result = await getDashboard(harness.gateway, "2026-10-25");
-    expect(result.overdueInvoices).toEqual([
+    expect(result.pendingPaymentInvoices).toEqual([
       {
         paymentDueDate: "2025-12-31",
+        isOverdue: true,
         invoiceNumber: "OLD",
         addresseeWithHonorific: "発行時の宛名様",
         totalAmount: "11000",
       },
       {
         paymentDueDate: "2026-10-24",
+        isOverdue: true,
         invoiceNumber: "NEW",
+        addresseeWithHonorific: "発行時の宛名様",
+        totalAmount: "11000",
+      },
+      {
+        paymentDueDate: "2026-10-25",
+        isOverdue: false,
+        invoiceNumber: "TODAY",
+        addresseeWithHonorific: "発行時の宛名様",
+        totalAmount: "11000",
+      },
+      {
+        paymentDueDate: "2027-01-31",
+        isOverdue: false,
+        invoiceNumber: "FUTURE",
         addresseeWithHonorific: "発行時の宛名様",
         totalAmount: "11000",
       },
@@ -127,7 +150,7 @@ describe("ダッシュボードのデータ取得", () => {
       body: "完了",
     });
     const result = await getDashboard(harness.gateway, "2026-10-25");
-    expect(result.overdueInvoices).toHaveLength(101);
+    expect(result.pendingPaymentInvoices).toHaveLength(101);
     expect(
       result.monthlyBilling.map((entry) =>
         entry.kind === "recorded" ? entry.status : entry.kind,

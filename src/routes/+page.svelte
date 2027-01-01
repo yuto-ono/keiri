@@ -38,7 +38,7 @@
               <h3>{formatBusinessMonth(entry.month)}</h3>
             </div>
             {#if entry.kind === "error"}
-              <span class="status status-error">判定エラー</span>
+              <span class="status status-alert">判定エラー</span>
             {:else if entry.kind === "recorded" && entry.status === "completed"}
               <span class="status status-completed">完了</span>
             {:else}
@@ -61,12 +61,12 @@
     </div>
   </section>
 
-  <section class="overdue" aria-labelledby="overdue-heading">
-    <h2 id="overdue-heading">要対応</h2>
+  <section class="pending-payments" aria-labelledby="pending-payments-heading">
+    <h2 id="pending-payments-heading">入金未確認</h2>
     <div class="panel">
-      {#if dashboard.overdueInvoices.length === 0}
+      {#if dashboard.pendingPaymentInvoices.length === 0}
         <p class="empty-invoices">
-          支払期限を過ぎた入金未確認の請求書はありません。
+          入金未確認の請求書はありません。
         </p>
       {:else}
         <div class="table-scroll">
@@ -80,12 +80,17 @@
               </tr>
             </thead>
             <tbody>
-              {#each dashboard.overdueInvoices as invoice (invoice.invoiceNumber)}
+              {#each dashboard.pendingPaymentInvoices as invoice (invoice.invoiceNumber)}
                 <tr class="linked-row">
                   <td>
-                    <time datetime={invoice.paymentDueDate}>
-                      {formatBusinessDate(invoice.paymentDueDate)}
-                    </time>
+                    <div class="payment-due-date">
+                      <time datetime={invoice.paymentDueDate}>
+                        {formatBusinessDate(invoice.paymentDueDate)}
+                      </time>
+                      {#if invoice.isOverdue}
+                        <span class="status status-alert">期限超過</span>
+                      {/if}
+                    </div>
                   </td>
                   <td>
                     <a
@@ -155,7 +160,7 @@
     border-color: #b5dbc9;
     background: #eef8f2;
   }
-  .status-error {
+  .status-alert {
     color: var(--error);
     border-color: var(--error-border);
     background: #fff5f3;
@@ -175,8 +180,13 @@
     margin: 2rem 0;
     color: var(--text-muted);
   }
-  .overdue {
+  .pending-payments {
     margin-top: 2.5rem;
+  }
+  .payment-due-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   .empty-invoices {
     margin: 0;
