@@ -338,7 +338,7 @@
         <li>
           <code>{"{invoiceDate:YYYYMM}"}</code>：請求日（YYYY・MM・DDを使用できます）
         </li>
-        <li><code>{"{sequence}"}</code>：2桁の連番</li>
+        <li><code>{"{sequence}"}</code>：請求書番号の連番（新規は3桁）</li>
       </ul>
       <p class="muted">
         命名規則の変更は、既存の下書きも含め、次に発行するPDFから適用されます。

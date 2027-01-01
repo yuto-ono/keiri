@@ -12,18 +12,18 @@ const values = {
   addressee: "株式会社サンプル",
   honorific: "御中",
   invoiceDate: "2026-10-05",
-  sequence: 3,
+  sequence: "003",
 };
 
 describe("PDFファイル名", () => {
-  it("既定の命名規則から請求書番号と同じ名前を作る", () => {
+  it.each(["003", "03"])("連番%sの桁数を維持して既定のPDF名を作る", (sequence) => {
     expect(
       buildPdfFileName(
         "{businessPartnerCode}-{invoiceDate:YYYYMM}-{sequence}",
         null,
-        values,
+        { ...values, sequence },
       ),
-    ).toBe("ACME-202610-03.pdf");
+    ).toBe(`ACME-202610-${sequence}.pdf`);
   });
 
   it("宛名と日付書式を展開する", () => {

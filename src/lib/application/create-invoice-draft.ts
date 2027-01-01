@@ -4,6 +4,7 @@ import {
   type DomainValidationIssue,
 } from "#lib/domain/domain-validation-error";
 import { validateInvoiceDraftContent } from "#lib/domain/invoice-draft-content";
+import { parseInvoiceNumber } from "#lib/domain/invoice-number";
 import type {
   BusinessPartner,
   Honorific,
@@ -268,14 +269,12 @@ function allocateInvoiceNumber(
   const prefix = `${businessPartnerCode}-${invoiceMonth}-`;
   const sequences = invoices
     .filter((invoice) => invoice.invoiceNumber.startsWith(prefix))
-    .map((invoice) => Number(invoice.invoiceNumber.slice(prefix.length)))
-    .filter(
-      (sequence) =>
-        Number.isInteger(sequence) && sequence >= 1 && sequence <= 99,
+    .map((invoice) =>
+      Number(parseInvoiceNumber(invoice.invoiceNumber)?.sequence ?? 0),
     );
-  const sequence = (sequences.length === 0 ? 0 : Math.max(...sequences)) + 1;
+  const sequence = Math.max(0, ...sequences) + 1;
 
-  if (sequence > 99) {
+  if (sequence > 999) {
     throw new DomainValidationError("請求書を作成できません。", [
       {
         path: ["invoiceNumber"],
@@ -284,7 +283,7 @@ function allocateInvoiceNumber(
     ]);
   }
 
-  const invoiceNumber = `${prefix}${String(sequence).padStart(2, "0")}`;
+  const invoiceNumber = `${prefix}${String(sequence).padStart(3, "0")}`;
   if (invoices.some((invoice) => invoice.invoiceNumber === invoiceNumber)) {
     throw new DomainValidationError("請求書を作成できません。", [
       {

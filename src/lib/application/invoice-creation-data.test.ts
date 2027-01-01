@@ -23,7 +23,7 @@ describe("未保存請求書の画面データ", () => {
   it("取引先をコード順に返し、採番枠がなくても準備段階では採番しない", async () => {
     const { data, gateway, readIssuedPdf } = harness();
     data.businessPartners = [createPartner({ code: "Z" }), createPartner()];
-    data.invoices = [{ ...data.invoices[0], invoiceNumber: "ACME-202610-99" }];
+    data.invoices = [{ ...data.invoices[0], invoiceNumber: "ACME-202610-999" }];
     const before = structuredClone(data);
     const result = await getInvoiceCreationData(gateway);
     expect(result).toMatchObject({

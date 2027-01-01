@@ -45,7 +45,7 @@ function createHarness(overrides: Partial<CliDependencies> = {}) {
       savedInvoice = draft;
       return {
         invoiceFilePath: `sales/invoices/2026/${draft.invoiceNumber}.yaml`,
-        pdfFilePath: "documents/2026/sales/invoices/ACME/ACME-202610-01.pdf",
+        pdfFilePath: "documents/2026/sales/invoices/ACME/ACME-202610-001.pdf",
       };
     },
   );
@@ -248,12 +248,12 @@ describe("keiri CLI", () => {
 
     expect(exitCode).toBe(0);
     expect(harness.gatewayDataDirectory()).toBe("/work/keiri-data");
-    expect(harness.savedInvoice()?.invoiceNumber).toBe("ACME-202610-01");
+    expect(harness.savedInvoice()?.invoiceNumber).toBe("ACME-202610-001");
     expect(harness.stdout()).toBe(
       [
         "操作結果: 請求書の下書きを作成しました。",
-        "請求書番号: ACME-202610-01",
-        "YAML保存先: sales/invoices/2026/ACME-202610-01.yaml",
+        "請求書番号: ACME-202610-001",
+        "YAML保存先: sales/invoices/2026/ACME-202610-001.yaml",
         "リビジョン: 1",
         "",
       ].join("\n"),
@@ -450,7 +450,7 @@ describe("keiri CLI", () => {
         "keiri",
         "invoice",
         "update",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--input",
         "updated.yaml",
       ],
@@ -489,7 +489,7 @@ describe("keiri CLI", () => {
     harness.setInput("-", serializeInvoice(harness.savedInvoice()!));
 
     const exitCode = await runCli(
-      ["node", "keiri", "invoice", "update", "ACME-202610-01", "--input", "-"],
+      ["node", "keiri", "invoice", "update", "ACME-202610-001", "--input", "-"],
       harness.dependencies,
       harness.io,
     );
@@ -506,7 +506,7 @@ describe("keiri CLI", () => {
         "keiri",
         "invoice",
         "update",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--input",
         "broken.yaml",
       ],
@@ -543,7 +543,7 @@ describe("keiri CLI", () => {
         "keiri",
         "invoice",
         "duplicate",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--payment-due-date",
         "2026-12-31",
         "--invoice-date",
@@ -555,7 +555,7 @@ describe("keiri CLI", () => {
 
     expect(exitCode).toBe(0);
     expect(harness.savedInvoice()).toMatchObject({
-      invoiceNumber: "ACME-202610-02",
+      invoiceNumber: "ACME-202610-002",
       invoiceDate: "2026-10-26",
       paymentDueDate: "2026-12-31",
       revision: 1,
@@ -595,7 +595,7 @@ describe("請求書発行CLI", () => {
         "keiri",
         "invoice",
         "issue",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "1",
       ],
@@ -613,9 +613,9 @@ describe("請求書発行CLI", () => {
     expect(harness.stdout()).toBe(
       [
         "操作結果: 請求書を発行しました。",
-        "請求書番号: ACME-202610-01",
-        "YAML保存先: sales/invoices/2026/ACME-202610-01.yaml",
-        "PDF保存先: documents/2026/sales/invoices/ACME/ACME-202610-01.pdf",
+        "請求書番号: ACME-202610-001",
+        "YAML保存先: sales/invoices/2026/ACME-202610-001.yaml",
+        "PDF保存先: documents/2026/sales/invoices/ACME/ACME-202610-001.pdf",
         "リビジョン: 2",
         "",
       ].join("\n"),
@@ -628,7 +628,7 @@ describe("請求書発行CLI", () => {
   it("期待リビジョンの指定を必須にする", async () => {
     const harness = await createIssueHarness();
     const exitCode = await runCli(
-      ["node", "keiri", "invoice", "issue", "ACME-202610-01"],
+      ["node", "keiri", "invoice", "issue", "ACME-202610-001"],
       harness.dependencies,
       harness.io,
     );
@@ -660,7 +660,7 @@ describe("請求書発行CLI", () => {
         "keiri",
         "invoice",
         "issue",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         revision,
       ],
@@ -686,7 +686,7 @@ describe("請求書発行CLI", () => {
         "keiri",
         "invoice",
         "issue",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "2",
       ],
@@ -713,7 +713,7 @@ describe("請求書発行CLI", () => {
         "keiri",
         "invoice",
         "issue",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "1",
       ],
@@ -739,7 +739,7 @@ describe("請求書発行CLI", () => {
         "keiri",
         "invoice",
         "issue",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "1",
       ],
@@ -887,7 +887,7 @@ async function createRevertToDraftHarness() {
   const invoice = harness.savedInvoice()!;
   invoice.status = "issued";
   invoice.revision = 2;
-  invoice.pdf.issuedFileName = "ACME-202610-01.pdf";
+  invoice.pdf.issuedFileName = "ACME-202610-001.pdf";
   return harness;
 }
 
@@ -900,7 +900,7 @@ describe("請求書の下書き戻しCLI", () => {
         "keiri",
         "invoice",
         "revert-to-draft",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "2",
       ],
@@ -918,9 +918,9 @@ describe("請求書の下書き戻しCLI", () => {
     expect(harness.stdout()).toBe(
       [
         "操作結果: 請求書を下書きへ戻しました。",
-        "請求書番号: ACME-202610-01",
-        "YAML保存先: sales/invoices/2026/ACME-202610-01.yaml",
-        "破棄したPDF: documents/2026/sales/invoices/ACME/ACME-202610-01.pdf",
+        "請求書番号: ACME-202610-001",
+        "YAML保存先: sales/invoices/2026/ACME-202610-001.yaml",
+        "破棄したPDF: documents/2026/sales/invoices/ACME/ACME-202610-001.pdf",
         "リビジョン: 3",
         "",
       ].join("\n"),
@@ -944,7 +944,7 @@ describe("請求書の下書き戻しCLI", () => {
           "keiri",
           "invoice",
           "revert-to-draft",
-          "ACME-202610-01",
+          "ACME-202610-001",
           ...options,
         ],
         harness.dependencies,
@@ -968,7 +968,7 @@ describe("請求書の下書き戻しCLI", () => {
         "keiri",
         "invoice",
         "revert-to-draft",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "1",
       ],
@@ -995,7 +995,7 @@ describe("請求書の下書き戻しCLI", () => {
         "keiri",
         "invoice",
         "revert-to-draft",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "2",
       ],
@@ -1018,7 +1018,7 @@ describe("請求書下書きの削除CLI", () => {
         "keiri",
         "invoice",
         "delete",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "1",
       ],
@@ -1031,8 +1031,8 @@ describe("請求書下書きの削除CLI", () => {
     expect(harness.stdout()).toBe(
       [
         "操作結果: 請求書の下書きを削除しました。",
-        "請求書番号: ACME-202610-01",
-        "YAML保存先: sales/invoices/2026/ACME-202610-01.yaml",
+        "請求書番号: ACME-202610-001",
+        "YAML保存先: sales/invoices/2026/ACME-202610-001.yaml",
         "",
       ].join("\n"),
     );
@@ -1045,7 +1045,7 @@ describe("請求書下書きの削除CLI", () => {
     async ({ options }) => {
       const harness = createHarness();
       const exitCode = await runCli(
-        ["node", "keiri", "invoice", "delete", "ACME-202610-01", ...options],
+        ["node", "keiri", "invoice", "delete", "ACME-202610-001", ...options],
         harness.dependencies,
         harness.io,
       );
@@ -1066,7 +1066,7 @@ describe("請求書下書きの削除CLI", () => {
         "keiri",
         "invoice",
         "delete",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "2",
       ],
@@ -1088,7 +1088,7 @@ describe("請求書下書きの削除CLI", () => {
         "keiri",
         "invoice",
         "delete",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "2",
       ],
@@ -1113,7 +1113,7 @@ describe("請求書下書きの削除CLI", () => {
         "keiri",
         "invoice",
         "delete",
-        "ACME-202610-01",
+        "ACME-202610-001",
         "--revision",
         "1",
       ],

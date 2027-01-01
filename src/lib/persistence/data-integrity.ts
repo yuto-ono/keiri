@@ -1,4 +1,5 @@
 import { validateBusinessPartnerIssuerDisplay } from "#lib/domain/business-partner";
+import { parseInvoiceNumber } from "#lib/domain/invoice-number";
 import { validateIssuerBankAccountReferences } from "#lib/domain/issuer";
 import type {
   BusinessPartner,
@@ -218,25 +219,21 @@ function validateInvoiceNumber(
   filePath: string,
   issues: DataIntegrityIssue[],
 ): void {
-  const escapedCode = invoice.businessPartner.code.replace(
-    /[.*+?^${}()|[\]\\]/g,
-    "\\$&",
-  );
-  const match = new RegExp(`^${escapedCode}-(\\d{6})-(0[1-9]|[1-9]\\d)$`).exec(
-    invoice.invoiceNumber,
-  );
-
-  if (match === null) {
+  const parsed = parseInvoiceNumber(invoice.invoiceNumber);
+  if (
+    parsed === undefined ||
+    parsed.businessPartnerCode !== invoice.businessPartner.code
+  ) {
     issues.push({
       filePath,
       path: ["invoiceNumber"],
-      message: "請求書番号は取引先コード-YYYYMM-2桁連番の形式にしてください。",
+      message: "請求書番号は取引先コード-YYYYMM-連番（001〜999、従来は01〜99）の形式にしてください。",
     });
     return;
   }
 
   const invoiceMonth = invoice.invoiceDate.slice(0, 7).replace("-", "");
-  if (match[1] !== invoiceMonth) {
+  if (parsed.invoiceMonth !== invoiceMonth) {
     issues.push({
       filePath,
       path: ["invoiceNumber"],

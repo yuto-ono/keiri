@@ -154,6 +154,18 @@ describe("データ全体の整合性検証", () => {
     ]);
   });
 
+  it.each(["000", "1000"])("不正な連番 %s を拒否する", (sequence) => {
+    const dataSet = createDataSet();
+    const invoiceNumber = `ACME-202610-${sequence}`;
+    dataSet.invoices = [{
+      filePath: `sales/invoices/2026/${invoiceNumber}.yaml`,
+      data: { ...invoice, invoiceNumber },
+    }];
+    expect(validateDataIntegrity(dataSet)).toEqual([
+      expect.objectContaining({ path: ["invoiceNumber"] }),
+    ]);
+  });
+
   it("識別子の大文字・小文字を区別しない重複を検出する", () => {
     const dataSet = createDataSet();
     dataSet.businessPartners = [
@@ -257,7 +269,7 @@ describe("データ全体の整合性検証", () => {
     expect(messages.some((message) => message.includes("発行者 missing"))).toBe(
       true,
     );
-    expect(messages.some((message) => message.includes("2桁連番"))).toBe(true);
+    expect(messages.some((message) => message.includes("取引先コード-YYYYMM-連番"))).toBe(true);
     expect(messages.some((message) => message.includes("税区分 missing"))).toBe(
       true,
     );

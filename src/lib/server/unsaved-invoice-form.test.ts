@@ -85,7 +85,7 @@ describe("未保存フォームからの初回保存", () => {
       ok: true,
       value: {
         invoice: {
-          invoiceNumber: "ACME-202612-01",
+          invoiceNumber: "ACME-202612-001",
           revision: 1,
           notes: "初回保存の備考",
           lineItems: [{ name: "入力した業務" }],
@@ -124,7 +124,7 @@ describe("未保存フォームからの初回保存", () => {
     form.paymentDueDate = "2026-11-30";
     form.notes = "複製後の備考";
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-      "ACME-202610-01.yaml",
+      "ACME-202610-001.yaml",
     ]);
     const fetcher: typeof fetch = async (url, init) => {
       const request = new Request(`http://127.0.0.1${url}`, {
@@ -146,7 +146,7 @@ describe("未保存フォームからの初回保存", () => {
       ok: true,
       value: {
         invoice: {
-          invoiceNumber: "ACME-202610-02",
+          invoiceNumber: "ACME-202610-002",
           revision: 1,
           invoiceDate: context.today,
           notes: "複製後の備考",

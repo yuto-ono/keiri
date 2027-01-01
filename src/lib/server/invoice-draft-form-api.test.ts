@@ -101,11 +101,11 @@ describe.each(operations)("$name の全体フォームAPI", ({ run }) => {
     const response = await run(requestFor(body), harness.dependencies);
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toMatchObject({
-      filePath: "sales/invoices/2026/OTHER-202612-01.yaml",
+      filePath: "sales/invoices/2026/OTHER-202612-001.yaml",
       invoice: {
         revision: 1,
         status: "draft",
-        invoiceNumber: "OTHER-202612-01",
+        invoiceNumber: "OTHER-202612-001",
         invoiceDate: "2026-12-01",
         paymentDueDate: "2027-01-31",
         paymentCompletedDate: null,

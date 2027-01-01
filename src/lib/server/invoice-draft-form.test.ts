@@ -87,7 +87,7 @@ describe("全体フォームのファイル保存", () => {
     );
     expect(response.status).toBe(201);
     const result = await response.json();
-    expect(result.filePath).toBe("sales/invoices/2026/ACME-202610-01.yaml");
+    expect(result.filePath).toBe("sales/invoices/2026/ACME-202610-001.yaml");
     expect(result.invoice.revision).toBe(1);
     expect(result.invoice.lineItems).toEqual(content.lineItems);
     expect(result.invoice.notes).toBe(content.notes);
@@ -99,7 +99,7 @@ describe("全体フォームのファイル保存", () => {
       "2026",
     ]);
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-      "ACME-202610-01.yaml",
+      "ACME-202610-001.yaml",
     ]);
     expect(rename).toHaveBeenCalledOnce();
   });
@@ -120,7 +120,7 @@ describe("全体フォームのファイル保存", () => {
       ...input,
       content: createInvoiceDraftFormContent(),
     });
-    expect(result.invoice.invoiceNumber).toBe("ACME-202610-01");
+    expect(result.invoice.invoiceNumber).toBe("ACME-202610-001");
   });
 
   it("atomic renameの失敗で空下書きや一時ファイルを残さず、再保存できる", async () => {
@@ -137,11 +137,11 @@ describe("全体フォームのファイル保存", () => {
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([]);
     expect(content).toEqual(before);
     const result = await createInvoiceDraft(gateway, { ...input, content });
-    expect(result.invoice.invoiceNumber).toBe("ACME-202610-01");
+    expect(result.invoice.invoiceNumber).toBe("ACME-202610-001");
     expect(result.invoice.revision).toBe(1);
     expect(result.invoice.notes).toBe(content.notes);
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-      "ACME-202610-01.yaml",
+      "ACME-202610-001.yaml",
     ]);
   });
 
@@ -166,7 +166,7 @@ describe("全体フォームのファイル保存", () => {
       sourceInvoiceNumber: source.invoice.invoiceNumber,
       content,
     });
-    expect(duplicated.filePath).toBe("sales/invoices/2026/ACME-202610-02.yaml");
+    expect(duplicated.filePath).toBe("sales/invoices/2026/ACME-202610-002.yaml");
     expect(duplicated.invoice).toMatchObject({
       revision: 1,
       lineItems: content.lineItems,

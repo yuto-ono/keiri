@@ -10,7 +10,7 @@ export interface PdfFileNameValues {
   addressee: string;
   honorific: string;
   invoiceDate: string;
-  sequence: number;
+  sequence: string;
 }
 
 export function buildPdfFileName(
@@ -41,7 +41,7 @@ export function validatePdfFileNamePattern(
       addressee: "宛名",
       honorific: "御中",
       invoiceDate: "2000-01-02",
-      sequence: 1,
+      sequence: "001",
     });
     return [];
   } catch (error) {
@@ -94,7 +94,7 @@ function interpolatePdfFileNamePattern(
       case "addresseeWithHonorific":
         return `${values.addressee}${values.honorific}`;
       case "sequence":
-        return String(values.sequence).padStart(2, "0");
+        return values.sequence;
       default:
         if (placeholder.startsWith("invoiceDate:")) {
           const format = placeholder.slice("invoiceDate:".length);

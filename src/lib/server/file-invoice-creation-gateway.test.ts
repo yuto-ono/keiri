@@ -135,8 +135,8 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
       today: "2026-10-25",
     });
 
-    expect(first.invoice.invoiceNumber).toBe("ACME-202610-01");
-    expect(second.invoice.invoiceNumber).toBe("ACME-202610-02");
+    expect(first.invoice.invoiceNumber).toBe("ACME-202610-001");
+    expect(second.invoice.invoiceNumber).toBe("ACME-202610-002");
 
     const source = await readFile(join(dataRoot, first.filePath), "utf8");
     expect(parseYaml(source, first.filePath, invoiceSchema)).toEqual(
@@ -163,7 +163,7 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
       },
     );
 
-    expect(updated.filePath).toBe("sales/invoices/2026/ACME-202610-01.yaml");
+    expect(updated.filePath).toBe("sales/invoices/2026/ACME-202610-001.yaml");
     expect(updated.invoice.revision).toBe(2);
     expect(updated.filePath).toBe(created.filePath);
     expect(updated.invoice.invoiceNumber).toBe(created.invoice.invoiceNumber);
@@ -208,10 +208,10 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
       },
     );
     expect(issued.invoiceFilePath).toBe(
-      "sales/invoices/2027/ACME-202701-01.yaml",
+      "sales/invoices/2027/ACME-202701-001.yaml",
     );
     expect(issued.pdfFilePath).toBe(
-      "documents/2027/sales/invoices/ACME/ACME-202701-01.pdf",
+      "documents/2027/sales/invoices/ACME/ACME-202701-001.pdf",
     );
     const data = await loadKeiriData(dataRoot);
     expect(data.invoices.map((record) => record.data)).toEqual([issued.invoice]);
@@ -231,7 +231,7 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
       today: "2026-10-26",
     });
 
-    expect(duplicated.invoice.invoiceNumber).toBe("ACME-202610-02");
+    expect(duplicated.invoice.invoiceNumber).toBe("ACME-202610-002");
     const sourceYaml = await readFile(join(dataRoot, source.filePath), "utf8");
     const duplicatedYaml = await readFile(
       join(dataRoot, duplicated.filePath),
@@ -266,13 +266,13 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
     expect(result.invoice).toMatchObject({
       status: "issued",
       revision: 3,
-      pdf: { issuedFileName: "ACME-202610-01.pdf" },
+      pdf: { issuedFileName: "ACME-202610-001.pdf" },
     });
     expect(result.invoiceFilePath).toBe(
-      "sales/invoices/2026/ACME-202610-01.yaml",
+      "sales/invoices/2026/ACME-202610-001.yaml",
     );
     expect(result.pdfFilePath).toBe(
-      "documents/2026/sales/invoices/ACME/ACME-202610-01.pdf",
+      "documents/2026/sales/invoices/ACME/ACME-202610-001.pdf",
     );
 
     const invoiceSource = await readFile(
@@ -292,7 +292,7 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
     const draft = await createPopulatedDraft();
     const pdfFilePath = join(
       dataRoot,
-      "documents/2026/sales/invoices/ACME/ACME-202610-01.pdf",
+      "documents/2026/sales/invoices/ACME/ACME-202610-001.pdf",
     );
     await mkdir(join(pdfFilePath, ".."), { recursive: true });
     await writeFile(pdfFilePath, "ユーザーが管理する既存PDF");
@@ -343,7 +343,7 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
     );
     await expect(
       readFile(
-        join(dataRoot, "documents/2026/sales/invoices/ACME/ACME-202610-01.pdf"),
+        join(dataRoot, "documents/2026/sales/invoices/ACME/ACME-202610-001.pdf"),
       ),
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -418,8 +418,8 @@ describe("ファイルシステムを使う請求書下書きの削除", () => {
   });
 
   it.each([
-    { description: "最新番号", deletedIndex: 2, nextSequence: "03" },
-    { description: "途中の番号", deletedIndex: 1, nextSequence: "04" },
+    { description: "最新番号", deletedIndex: 2, nextSequence: "003" },
+    { description: "途中の番号", deletedIndex: 1, nextSequence: "004" },
   ])(
     "$description を削除した後は $nextSequence を採番する",
     async ({ deletedIndex, nextSequence }) => {
@@ -467,7 +467,7 @@ describe("ファイルシステムを使う請求書下書きの削除", () => {
       original,
     );
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-      "ACME-202610-01.yaml",
+      "ACME-202610-001.yaml",
     ]);
   });
 
@@ -599,7 +599,7 @@ describe("ファイルシステムを使う入金管理", () => {
         originalPdf,
       );
       expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-        "ACME-202610-01.yaml",
+        "ACME-202610-001.yaml",
       ]);
     },
   );
@@ -676,7 +676,7 @@ describe("ファイルシステムを使う請求書の下書き戻し", () => {
       "ユーザーが管理する書類",
     );
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-      "ACME-202610-01.yaml",
+      "ACME-202610-001.yaml",
     ]);
     await expect(loadKeiriData(dataRoot)).resolves.toMatchObject({
       invoices: [{ data: result.invoice }],
@@ -740,7 +740,7 @@ describe("ファイルシステムを使う請求書の下書き戻し", () => {
       expect(await readFile(invoicePath, "utf8")).toBe(originalYaml);
       expect(await readFile(pdfPath)).toEqual(originalPdf);
       expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
-        "ACME-202610-01.yaml",
+        "ACME-202610-001.yaml",
       ]);
       expect(
         await readdir(join(dataRoot, "documents/2026/sales/invoices/ACME")),

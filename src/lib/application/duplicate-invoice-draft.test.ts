@@ -164,7 +164,7 @@ describe("請求書の複製", () => {
     expect(result.invoice).toMatchObject({
       revision: 1,
       status: "draft",
-      invoiceNumber: "SOURCE-202610-01",
+      invoiceNumber: "SOURCE-202610-001",
       invoiceDate: "2026-10-25",
       paymentDueDate: "2026-11-30",
       paymentCompletedDate: null,
@@ -200,7 +200,7 @@ describe("請求書の複製", () => {
       today: "2026-10-25",
     });
 
-    expect(result.invoice.invoiceNumber).toBe("OTHER-202612-01");
+    expect(result.invoice.invoiceNumber).toBe("OTHER-202612-001");
     expect(result.invoice.businessPartner).toMatchObject({
       code: "OTHER",
       snapshot: { addressee: "別の取引先株式会社", honorific: "御中" },

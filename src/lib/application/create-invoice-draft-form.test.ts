@@ -52,11 +52,11 @@ describe("請求書全体フォームの初回保存", () => {
       ...creationInput,
       content,
     });
-    expect(result.filePath).toBe("sales/invoices/2026/ACME-202610-01.yaml");
+    expect(result.filePath).toBe("sales/invoices/2026/ACME-202610-001.yaml");
     expect(result.invoice).toMatchObject({
       revision: 1,
       status: "draft",
-      invoiceNumber: "ACME-202610-01",
+      invoiceNumber: "ACME-202610-001",
       invoiceDate: "2026-10-25",
       paymentDueDate: "2026-11-30",
       paymentCompletedDate: null,
@@ -108,7 +108,7 @@ describe("請求書全体フォームの初回保存", () => {
       content: createInvoiceDraftFormContent({ bankAccountIds: ["secondary"] }),
     });
     expect(result.invoice).toMatchObject({
-      invoiceNumber: "OTHER-202610-01",
+      invoiceNumber: "OTHER-202610-001",
       rounding: { lineAmount: "halfUp", taxAmount: "ceil" },
       businessPartner: { snapshot: { addressee: "保存時の宛名" } },
       issuer: {
@@ -203,7 +203,7 @@ describe("請求書全体フォームの初回保存", () => {
             content: createInvoiceDraftFormContent(),
           })
         ).invoice.invoiceNumber,
-      ).toBe("ACME-202610-01");
+      ).toBe("ACME-202610-001");
     },
   );
 
@@ -260,7 +260,7 @@ describe("請求書全体フォームの初回保存", () => {
         content,
       });
       expect(result.invoice).toMatchObject({
-        invoiceNumber: "OTHER-202701-01",
+        invoiceNumber: "OTHER-202701-001",
         revision: 1,
         invoiceDate: "2027-01-01",
         lineItems: content.lineItems,

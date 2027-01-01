@@ -6,6 +6,7 @@ import {
   calculateInvoiceAmounts,
   type InvoiceCalculation,
 } from "#lib/domain/invoice-calculation";
+import { parseInvoiceNumber } from "#lib/domain/invoice-number";
 import { validateInvoiceForIssue } from "#lib/domain/invoice-validation";
 import type {
   BusinessPartner,
@@ -96,7 +97,13 @@ export async function issueInvoice(
     context.taxCategories,
     issues,
   );
-  const sequence = extractInvoiceSequence(currentInvoice, issues);
+  const sequence = parseInvoiceNumber(currentInvoice.invoiceNumber)?.sequence;
+  if (sequence === undefined) {
+    issues.push({
+      path: ["invoiceNumber"],
+      message: "請求書番号から連番を取得できません。",
+    });
+  }
   if (
     issues.length > 0 ||
     businessPartner === undefined ||
@@ -173,19 +180,4 @@ function findTaxCategoryForIssue(
     return undefined;
   }
   return taxCategory;
-}
-
-function extractInvoiceSequence(
-  invoice: Invoice,
-  issues: DomainValidationIssue[],
-): number | undefined {
-  const match = /-(0[1-9]|[1-9]\d)$/.exec(invoice.invoiceNumber);
-  if (match === null) {
-    issues.push({
-      path: ["invoiceNumber"],
-      message: "請求書番号から2桁の連番を取得できません。",
-    });
-    return undefined;
-  }
-  return Number(match[1]);
 }

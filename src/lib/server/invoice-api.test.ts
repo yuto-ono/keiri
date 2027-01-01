@@ -134,8 +134,8 @@ describe("請求書作成API", () => {
 
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toMatchObject({
-      invoice: { invoiceNumber: "ACME-202610-01", revision: 1 },
-      filePath: "sales/invoices/2026/ACME-202610-01.yaml",
+      invoice: { invoiceNumber: "ACME-202610-001", revision: 1 },
+      filePath: "sales/invoices/2026/ACME-202610-001.yaml",
     });
     expect(getSaveCount()).toBe(1);
   });
@@ -678,7 +678,7 @@ describe("請求書複製API", () => {
     await expect(response.json()).resolves.toMatchObject({
       invoice: {
         status: "draft",
-        invoiceNumber: "ACME-202610-02",
+        invoiceNumber: "ACME-202610-002",
         invoiceDate: "2026-10-26",
         paymentDueDate: "2026-12-31",
         notes: "引き継ぐ備考",

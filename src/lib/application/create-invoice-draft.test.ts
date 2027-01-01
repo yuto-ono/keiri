@@ -102,11 +102,11 @@ describe("請求書下書きの新規作成", () => {
       today: "2026-10-25",
     });
 
-    expect(result.filePath).toBe("sales/invoices/2026/ACME-202610-01.yaml");
+    expect(result.filePath).toBe("sales/invoices/2026/ACME-202610-001.yaml");
     expect(result.invoice).toMatchObject({
       revision: 1,
       status: "draft",
-      invoiceNumber: "ACME-202610-01",
+      invoiceNumber: "ACME-202610-001",
       invoiceDate: "2026-10-25",
       paymentDueDate: "2026-11-30",
       paymentCompletedDate: null,
@@ -140,30 +140,33 @@ describe("請求書下書きの新規作成", () => {
       today: "2026-10-25",
     });
     expect(result.invoice.invoiceDate).toBe("2026-12-01");
-    expect(result.invoice.invoiceNumber).toBe("ACME-202612-01");
+    expect(result.invoice.invoiceNumber).toBe("ACME-202612-001");
   });
 
-  it("途中の欠番を埋めず、最大の連番の次を採番する", async () => {
-    const context = createContext();
-    const baseInvoice = (
-      await createInvoiceDraft(createGateway(context).gateway, {
+  it.each([
+    { sequences: ["001", "03"], expected: "004" },
+    { sequences: ["001", "99"], expected: "100" },
+    { sequences: ["99", "100"], expected: "101" },
+    { sequences: ["99", "998"], expected: "999" },
+  ])(
+    "$sequences が保存済みの場合は数値で最大の連番に続く $expected を採番する",
+    async ({ sequences, expected }) => {
+      const context = createContext();
+      const input = {
         businessPartnerCode: "ACME",
         paymentDueDate: "2026-11-30",
         today: "2026-10-25",
-      })
-    ).invoice;
-    context.invoices = [
-      baseInvoice,
-      { ...baseInvoice, invoiceNumber: "ACME-202610-03" },
-    ];
+      };
+      const base = await createInvoiceDraft(createGateway(context).gateway, input);
+      context.invoices = sequences.map((sequence) => ({
+        ...base.invoice,
+        invoiceNumber: `ACME-202610-${sequence}`,
+      }));
 
-    const result = await createInvoiceDraft(createGateway(context).gateway, {
-      businessPartnerCode: "ACME",
-      paymentDueDate: "2026-11-30",
-      today: "2026-10-25",
-    });
-    expect(result.invoice.invoiceNumber).toBe("ACME-202610-04");
-  });
+      const result = await createInvoiceDraft(createGateway(context).gateway, input);
+      expect(result.invoice.invoiceNumber).toBe(`ACME-202610-${expected}`);
+    },
+  );
 
   it("最新番号が削除されて存在しなければ次回の採番で再利用する", async () => {
     const context = createContext();
@@ -181,7 +184,7 @@ describe("請求書下書きの新規作成", () => {
       paymentDueDate: "2026-11-30",
       today: "2026-10-25",
     });
-    expect(result.invoice.invoiceNumber).toBe("ACME-202610-02");
+    expect(result.invoice.invoiceNumber).toBe("ACME-202610-002");
   });
 
   it("支払期限が請求日より前でも下書きとして保存できる", async () => {
@@ -204,7 +207,7 @@ describe("請求書下書きの新規作成", () => {
         today: "2026-10-25",
       })
     ).invoice;
-    context.invoices = [{ ...first, invoiceNumber: "ACME-202610-99" }];
+    context.invoices = [{ ...first, invoiceNumber: "ACME-202610-999" }];
 
     await expect(
       createInvoiceDraft(createGateway(context).gateway, {
