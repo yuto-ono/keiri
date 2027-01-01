@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { invalidate } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { onMount } from "svelte";
   import type { PageProps } from "./$types";
   import {
     formatBusinessDate,
@@ -11,6 +13,28 @@
   import ReloadButton from "../lib/ui/ReloadButton.svelte";
 
   let { data }: PageProps = $props();
+
+  onMount(() => {
+    let wasInactive = document.hidden || !document.hasFocus();
+
+    function refreshOnReturn(event: Event) {
+      if (event.type === "blur" || document.hidden) {
+        wasInactive = true;
+      } else if (wasInactive) {
+        wasInactive = false;
+        void invalidate("/api/dashboard", true);
+      }
+    }
+
+    window.addEventListener("focus", refreshOnReturn);
+    window.addEventListener("blur", refreshOnReturn);
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    return () => {
+      window.removeEventListener("focus", refreshOnReturn);
+      window.removeEventListener("blur", refreshOnReturn);
+      document.removeEventListener("visibilitychange", refreshOnReturn);
+    };
+  });
 </script>
 
 <svelte:head><title>ダッシュボード | keiri</title></svelte:head>
