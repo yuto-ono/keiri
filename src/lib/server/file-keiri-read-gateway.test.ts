@@ -67,7 +67,7 @@ beforeEach(async () => {
   await writeFile(join(dataRoot, pdfPath), originalPdf);
   await writeFile(
     join(dataRoot, "documents/2025/sales/invoices/ACME/管理外.pdf"),
-    "利用者が管理する書類",
+    "ユーザーが管理する書類",
   );
 });
 afterEach(async () => {

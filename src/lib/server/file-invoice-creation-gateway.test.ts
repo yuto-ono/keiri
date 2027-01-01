@@ -295,7 +295,7 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
       "documents/2026/sales/invoices/ACME/ACME-202610-01.pdf",
     );
     await mkdir(join(pdfFilePath, ".."), { recursive: true });
-    await writeFile(pdfFilePath, "利用者が管理する既存PDF");
+    await writeFile(pdfFilePath, "ユーザーが管理する既存PDF");
     const renderer: InvoicePdfRenderer = {
       async renderSinglePagePdf() {
         return createPdf(1);
@@ -316,7 +316,7 @@ describe("ファイルシステムを使う請求書作成gateway", () => {
     expect(parseYaml(invoiceSource, draft.filePath, invoiceSchema)).toEqual(
       draft.invoice,
     );
-    expect(await readFile(pdfFilePath, "utf8")).toBe("利用者が管理する既存PDF");
+    expect(await readFile(pdfFilePath, "utf8")).toBe("ユーザーが管理する既存PDF");
   });
 
   it("2ページのPDFは保存せず下書きを維持する", async () => {
@@ -378,7 +378,7 @@ async function createPopulatedDraft(invoiceDate = "2026-10-25") {
 }
 
 describe("ファイルシステムを使う請求書下書きの削除", () => {
-  it("請求年に保存されたYAMLだけを削除し、月次進捗と利用者管理のPDFは変更しない", async () => {
+  it("請求年に保存されたYAMLだけを削除し、月次進捗とユーザー管理のPDFは変更しない", async () => {
     const draft = await createPopulatedDraft();
     const updated = await updateInvoiceDraft(
       new FileInvoiceUpdateGateway(dataRoot),
@@ -387,10 +387,10 @@ describe("ファイルシステムを使う請求書下書きの削除", () => {
     );
     const monthlyPath = join(dataRoot, "monthly-billing/2026-10.md");
     const pdfDirectory = join(dataRoot, "documents/2026/sales/invoices/ACME");
-    const pdfPath = join(pdfDirectory, "利用者管理.pdf");
+    const pdfPath = join(pdfDirectory, "ユーザー管理.pdf");
     await writeFile(monthlyPath, "月次業務の進捗は手動で管理する\n");
     await mkdir(pdfDirectory, { recursive: true });
-    await writeFile(pdfPath, "利用者が管理するPDF");
+    await writeFile(pdfPath, "ユーザーが管理するPDF");
 
     const result = await deleteInvoiceDraft(
       new FileInvoiceDeletionGateway(dataRoot),
@@ -411,7 +411,7 @@ describe("ファイルシステムを使う請求書下書きの削除", () => {
     expect(await readFile(monthlyPath, "utf8")).toBe(
       "月次業務の進捗は手動で管理する\n",
     );
-    expect(await readFile(pdfPath, "utf8")).toBe("利用者が管理するPDF");
+    expect(await readFile(pdfPath, "utf8")).toBe("ユーザーが管理するPDF");
     await expect(loadKeiriData(dataRoot)).resolves.toMatchObject({
       invoices: [],
     });
@@ -635,8 +635,8 @@ describe("ファイルシステムを使う請求書の下書き戻し", () => {
     const issued = await createIssuedInvoice();
     const pdfDirectory = join(dataRoot, "documents/2026/sales/invoices/ACME");
     await writeFile(
-      join(pdfDirectory, "利用者管理.pdf"),
-      "利用者が管理する書類",
+      join(pdfDirectory, "ユーザー管理.pdf"),
+      "ユーザーが管理する書類",
     );
     await writeFile(
       join(dataRoot, "business-partners/ACME.yaml"),
@@ -671,9 +671,9 @@ describe("ファイルシステムを使う請求書の下書き戻し", () => {
     expect(parseYaml(source, result.invoiceFilePath, invoiceSchema)).toEqual(
       result.invoice,
     );
-    expect(await readdir(pdfDirectory)).toEqual(["利用者管理.pdf"]);
-    expect(await readFile(join(pdfDirectory, "利用者管理.pdf"), "utf8")).toBe(
-      "利用者が管理する書類",
+    expect(await readdir(pdfDirectory)).toEqual(["ユーザー管理.pdf"]);
+    expect(await readFile(join(pdfDirectory, "ユーザー管理.pdf"), "utf8")).toBe(
+      "ユーザーが管理する書類",
     );
     expect(await readdir(join(dataRoot, "sales/invoices/2026"))).toEqual([
       "ACME-202610-01.yaml",

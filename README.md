@@ -18,7 +18,7 @@ pnpm dev
 
 `.env` の `KEIRI_DATA_DIR` には、`keiri-data` のパスを指定する。相対パスはkeiriリポジトリルートを基準に解決する。
 
-利用者データの初期作成は、[keiri-data雛形](templates/keiri-data/README.md) の手順に従う。
+ユーザーデータの初期作成は、[keiri-data雛形](templates/keiri-data/README.md) の手順に従う。
 
 コードの検証には次のコマンドを使用する。
 
@@ -40,4 +40,4 @@ Codexから [月次請求スキル](.agents/skills/keiri-monthly-billing/SKILL.m
 
 例: `$keiri-monthly-billing で今月の請求を進めて`
 
-利用者固有の共通ルールは `keiri-data/README.md`、取引先ごとの条件は `billingInstructions`、月ごとの記録は月次請求Markdownに置く。
+ユーザー固有の共通ルールは `keiri-data/README.md`、取引先ごとの条件は `billingInstructions`、月ごとの記録は月次請求Markdownに置く。
